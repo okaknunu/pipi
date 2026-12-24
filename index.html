@@ -1,1 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ПипиМессенджер">
+  <title>ПипиМессенджер</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg-sidebar: #17212b;
+      --bg-chat: #0e1621;
+      --bg-header: #17212b;
+      --msg-in: #182533;
+      --msg-out: #2b5278;
+      --text-main: #f5f5f5;
+      --text-muted: #6c7883;
+      --accent: #5288c1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg-chat); color: var(--text-main); height: 100dvh; display: flex; overflow: hidden; }
+
+    .sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid #0e1621;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .brand { font-weight: 700; font-size: 20px; color: var(--accent); padding-top: env(safe-area-inset-top); }
+
+    .box {
+      background: #242f3d;
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label { font-size: 12px; color: var(--text-muted); }
+
+    .id-row { display: flex; gap: 6px; }
+    input {
+      width: 100%;
+      background: #17212b;
+      border: 1px solid #2b5278;
+      border-radius: 10px;
+      padding: 10px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    button.action-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-chat);
+      background-image: radial-gradient(#1b2836 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .chat-header {
+      min-height: 60px;
+      background: var(--bg-header);
+      padding: 10px 20px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #0e1621;
+    }
+
+    .header-title { font-weight: 600; font-size: 16px; }
+    .header-status { font-size: 13px; color: var(--accent); }
+
+    .messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 16px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .msg.in { background: var(--msg-in); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.out { background: var(--msg-out); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg.sys { background: rgba(255,255,255,0.08); align-self: center; font-size: 13px; color: var(--text-muted); text-align: center; }
+
+    .msg-meta {
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+      margin-left: 10px;
+      float: right;
+      margin-top: 5px;
+    }
+
+    .input-area {
+      background: var(--bg-header);
+      padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .msg-input {
+      flex: 1;
+      background: #242f3d;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 16px;
+      color: var(--text-main);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .send-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; padding: 12px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">ПипиМессенджер</div>
+
+    <div class="box">
+      <div class="label">1. Придумай свой ник (латиницей):</div>
+      <div class="id-row">
+        <input type="text" id="myNick" placeholder="Например: dima2025">
+        <button class="action-btn" onclick="registerNick()">Войти</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="label">2. Ник друга для чата:</div>
+      <div class="id-row">
+        <input type="text" id="friendNick" placeholder="Ник друга...">
+        <button class="action-btn" onclick="connectToFriend()">Чат</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="chat-header">
+      <div>
+        <div class="header-title" id="chatTitle">ПипиМессенджер</div>
+        <div class="header-status" id="chatStatus">введи свой ник слева</div>
+      </div>
+    </header>
+
+    <div class="messages" id="messagesBox">
+      <div class="msg sys">Введи свой ник на английском (например, <b>alex77</b>) и нажми «Войти». Затем введи ник друга, чтобы начать чат!</div>
+    </div>
+
+    <form class="input-area" id="msgForm">
+      <input type="text" class="msg-input" id="msgInput" placeholder="Сообщение..." autocomplete="off">
+      <button type="submit" class="send-btn">➤</button>
+    </form>
+  </main>
+
+  <script>
+    let peer = null;
+    let conn = null;
+    const PREFIX = 'pipimsg_secret99_';
+
+    const messagesBox = document.getElementById('messagesBox');
+    const chatTitle = document.getElementById('chatTitle');
+    const chatStatus = document.getElementById('chatStatus');
+
+    const savedNick = localStorage.getItem('pipi_nick');
+    if (savedNick) {
+      document.getElementById('myNick').value = savedNick;
+      registerNick();
+    }
+
+    function registerNick() {
+      const nick = document.getElementById('myNick').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!nick) {
+        alert('Введи ник английскими буквами или цифрами!');
+        return;
+      }
+      localStorage.setItem('pipi_nick', nick);
+      if (peer) peer.destroy();
+
+      chatStatus.textContent = 'подключение...';
+      peer = new Peer(PREFIX + nick);
+
+      peer.on('open', () => {
+        chatStatus.textContent = 'ты в сети как @' + nick;
+        addMessage('Ты вошёл как @' + nick + '. Сообщи этот ник другу!', 'sys');
+      });
+
+      peer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          alert('Этот ник сейчас занят! Попробуй добавить цифры.');
+        } else {
+          chatStatus.textContent = 'ошибка сети';
+        }
+      });
+
+      peer.on('connection', (connection) => {
+        conn = connection;
+        setupConnection();
+      });
+    }
+
+    function connectToFriend() {
+      if (!peer) {
+        alert('Сначала введи свой ник и нажми «Войти»!');
+        return;
+      }
+      const friend = document.getElementById('friendNick').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!friend) return;
+
+      conn = peer.connect(PREFIX + friend);
+      setupConnection();
+    }
+
+    function setupConnection() {
+      conn.on('open', () => {
+        const cleanName = conn.peer.replace(PREFIX, '');
+        chatTitle.textContent = '@' + cleanName;
+        chatStatus.textContent = 'в сети';
+        addMessage('Чат с @' + cleanName + ' открыт!', 'sys');
+      });
+
+      conn.on('data', (data) => {
+        addMessage(data, 'in');
+      });
+
+      conn.on('close', () => {
+        chatStatus.textContent = 'не в сети';
+        addMessage('Собеседник отключился.', 'sys');
+      });
+    }
+
+    function getTime() {
+      const now = new Date();
+      return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    }
+
+    function addMessage(text, type) {
+      const div = document.createElement('div');
+      div.className = `msg ${type}`;
+      if (type === 'sys') {
+        div.innerHTML = text;
+      } else {
+        div.innerHTML = `${text} <span class="msg-meta">${getTime()} ${type === 'out' ? '✓✓' : ''}</span>`;
+      }
+      messagesBox.appendChild(div);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    document.getElementById('msgForm').onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (conn && conn.open) {
+        conn.send(text);
+        addMessage(text, 'out');
+        input.value = '';
+      } else {
+        addMessage('Сначала подключись к другу по нику!', 'sys');
+      }
+    };
+  </script>
+</body>
+</html>
 
